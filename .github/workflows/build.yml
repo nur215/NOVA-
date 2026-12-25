@@ -1,0 +1,22 @@
+name: Build NOVA APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковать проект
+        run: unzip -o NOVA-Engine-native.zip -d project
+      - name: Инструменты Android
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+      - name: Сборка
+        run: bash project/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Engine-APK
+          path: project/build/NOVA-Engine-native.apk
+          if-no-files-found: error
